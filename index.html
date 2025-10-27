@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Bài Tập Cấp Số Nhân</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        h1 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        .timer {
+            font-size: 1.4em;
+            color: #ff6b6b;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .progress {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        .question {
+            margin: 20px 0;
+        }
+        .question h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            line-height: 1.5;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 15px 0;
+        }
+        .option {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            font-size: 1em;
+            text-align: left;
+            -webkit-touch-callout: none;
+        }
+        .option:active {
+            transform: scale(0.98);
+        }
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #764ba2;
+        }
+        .option.correct {
+            background: #51cf66;
+            color: white;
+        }
+        .option.wrong {
+            background: #ff6b6b;
+            color: white;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border 0.3s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.2s ease;
+            margin: 8px 5px;
+            font-weight: 600;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-skip {
+            background: linear-gradient(135deg, #ffd93d, #ff9a3c);
+        }
+        .btn-hint {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+        .hint {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border-left: 4px solid #2196f3;
+            display: none;
+            line-height: 1.5;
+        }
+        .hint.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        .feedback {
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        .feedback.correct {
+            background: #d3f9d8;
+            color: #2b8a3e;
+        }
+        .feedback.wrong {
+            background: #ffe3e3;
+            color: #c92a2a;
+        }
+        .result {
+            text-align: center;
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+        .score {
+            font-size: 2.5em;
+            color: #667eea;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .stats {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .stat-item {
+            margin: 10px 0;
+            font-size: 1em;
+            line-height: 1.6;
+        }
+        .warning {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.98);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,.03) 10px, rgba(255,255,255,.03) 20px);
+        }
+        .overlay.show {
+            display: flex;
+        }
+        .overlay-text {
+            color: white;
+            font-size: 1.5em;
+            text-align: center;
+            filter: blur(3px);
+            padding: 20px;
+        }
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(-10px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+        @media (max-width: 768px) {
+            .container { 
+                padding: 20px;
+                margin: 10px;
+            }
+            h1 { 
+                font-size: 1.5em; 
+            }
+            .btn { 
+                padding: 12px 20px; 
+                font-size: 0.95em; 
+                width: calc(50% - 10px);
+                display: inline-block;
+            }
+            .score {
+                font-size: 2em;
+            }
+            .timer {
+                font-size: 1.2em;
+            }
+        }
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            .container {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 1.3em;
+            }
+            .option {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay">
+        <div class="overlay-text">CẢNH BÁO: KHÔNG ĐƯỢC GIAN LẬN</div>
+    </div>
+    <div class="container" id="app">
+        <div class="header">
+            <h1>Đang tải...</h1>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {id: 1, level: 'easy', type: 'mc', q: 'Cho cấp số nhân (uₙ) với u₁ = 2 và công bội q = 3. Tính u₃?', options: ['12', '18', '6', '24'], answer: '18'},
+            {id: 2, level: 'easy', type: 'text', q: 'Cho cấp số nhân 5, 10, 20, ... Công bội q = ?', answer: '2'},
+            {id: 3, level: 'easy', type: 'mc', q: 'Dãy số nào là cấp số nhân?', options: ['2, 4, 8, 16', '1, 2, 3, 4', '2, 4, 6, 8', '1, 3, 5, 7'], answer: '2, 4, 8, 16'},
+            {id: 4, level: 'easy', type: 'text', q: 'Cho u₁ = 3, q = 2. Tính u₄ = ?', answer: '24'},
+            {id: 5, level: 'medium', type: 'mc', q: 'Cho CSN có u₃ = 12 và u₅ = 48. Tìm công bội q?', options: ['2', '3', '4', '1.5'], answer: '2', hint: 'Dùng công thức u₅ = u₃ × q²'},
+            {id: 6, level: 'medium', type: 'text', q: 'Tổng 4 số hạng đầu của CSN: u₁ = 1, q = 3. S₄ = ?', answer: '40', hint: 'Sₙ = u₁(qⁿ - 1)/(q - 1)'},
+            {id: 7, level: 'medium', type: 'mc', q: 'CSN có u₂ = 6, u₄ = 24. Tìm u₁?', options: ['3', '4', '2', '6'], answer: '3', hint: 'u₄ = u₂ × q², tìm q trước'},
+            {id: 8, level: 'hard', type: 'text', q: 'Cho CSN có u₁ + u₃ = 20 và u₂ + u₄ = 40. Tính u₁?', answer: '5', hint: 'Đặt u₁ = a, q. Có: a + aq² = 20 và aq + aq³ = 40. Chia 2 pt: q = 2'},
+            {id: 9, level: 'hard', type: 'mc', q: 'Tổng vô hạn của CSN: 8, 4, 2, 1, ... bằng?', options: ['16', '12', '20', '15'], answer: '16', hint: 'S = u₁/(1-q) khi |q| < 1'},
+            {id: 10, level: 'hard', type: 'text', q: 'CSN có tích 3 số hạng liên tiếp = 64, số hạng giữa = 4. Tìm công bội q (q>1)?', answer: '2', hint: 'u/q × u × uq = 64, u = 4'}
+        ];
+
+        // CẤU HÌNH HẠN SỬ DỤNG
+        const EXPIRY_CONFIG = {
+            enabled: true, // Bật/tắt tính năng hết hạn
+            
+            // ===== CHỌN 1 TRONG CÁC CÁCH SAU ===== 
+            
+            // CÁCH 1: Test ngay - hết hạn từ hôm qua (ĐANG DÙNG ĐỂ TEST)
+            expiryDate: new Date('2025-10-30T23:59:59'), 
+            
+            // CÁCH 2: Test sau 10 giây
+            // expiryDate: new Date(Date.now() + 10 * 1000),
+            
+            // CÁCH 3: Hết hạn sau 3 ngày (PRODUCTION)
+            // expiryDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+            
+            // CÁCH 4: Đặt ngày cụ thể
+            // expiryDate: new Date('2025-10-30T23:59:59'),
+        };
+
+        // Kiểm tra hết hạn
+        function checkExpiry() {
+            if (!EXPIRY_CONFIG.enabled) return true;
+            
+            const now = new Date();
+            const expiry = EXPIRY_CONFIG.expiryDate;
+            
+            if (now > expiry) {
+                const app = document.getElementById('app');
+                const daysAgo = Math.floor((now - expiry) / (1000 * 60 * 60 * 24));
+                app.innerHTML = `
+                    <div class="result">
+                        <h1>⏰ Bài Tập Đã Hết Hạn</h1>
+                        <div style="font-size: 1.2em; margin: 20px 0; color: #666;">
+                            Bài tập này đã hết hạn từ ngày:<br>
+                            <strong style="color: #ff6b6b;">${expiry.toLocaleDateString('vi-VN')}</strong>
+                        </div>
+                        <div style="padding: 15px; background: #fff3cd; border-radius: 12px; color: #856404;">
+                            ${daysAgo > 0 ? `Đã quá hạn ${daysAgo} ngày` : 'Đã quá hạn'}
+                        </div>
+                        <div style="margin-top: 20px; font-size: 0.9em; color: #999;">
+                            Liên hệ giáo viên để được cấp quyền truy cập mới.
+                        </div>
+                    </div>
+                `;
+                return false;
+            }
+            return true;
+        }
+
+        let state = {
+            current: 0,
+            score: 0,
+            answers: [],
+            times: [],
+            startTime: Date.now(),
+            questionStart: Date.now(),
+            totalTime: 600000,
+            warnings: 0,
+            screenshots: 0,
+            wrongStreak: 0,
+            lastDifficulty: '',
+            avgTimes: {easy: [], medium: [], hard: []},
+            queue: [...questions],
+            attempts: 0,
+            maxAttempts: 2,
+            hintUsed: false
+        };
+
+        function shuffleQueue() {
+            const wrong = state.wrongStreak;
+            const last = state.lastDifficulty;
+            const avg = state.avgTimes[last] || [];
+            const avgTime = avg.length >= 3 ? avg.slice(-3).reduce((a,b)=>a+b,0)/3 : 0;
+
+            let order = [];
+            
+            if (wrong >= 3) {
+                if (last === 'easy') order = ['easy', 'medium', 'hard'];
+                else if (last === 'medium') order = ['easy', 'medium', 'hard'];
+                else order = ['easy', 'medium', 'hard'];
+            } else if (avgTime > 0) {
+                if (last === 'easy' && avgTime > 45000) order = ['easy', 'medium', 'hard'];
+                else if (last === 'medium' && avgTime > 80000) order = ['medium', 'easy', 'hard'];
+                else if (last === 'hard' && avgTime > 120000) order = ['medium', 'easy', 'hard'];
+            }
+
+            if (order.length) {
+                const remaining = state.queue.slice(state.current);
+                const sorted = [];
+                order.forEach(lvl => {
+                    sorted.push(...remaining.filter(q => q.level === lvl));
+                });
+                state.queue = [...state.queue.slice(0, state.current), ...sorted];
+            }
+        }
+
+        function render() {
+            const app = document.getElementById('app');
+            const elapsed = Date.now() - state.startTime;
+            const remaining = Math.max(0, state.totalTime - elapsed);
+
+            if (remaining === 0 || state.current >= state.queue.length) {
+                showResult();
+                return;
+            }
+
+            const q = state.queue[state.current];
+            const progress = ((state.current) / state.queue.length) * 100;
+            const mins = Math.floor(remaining / 60000);
+            const secs = Math.floor((remaining % 60000) / 1000);
+
+            let html = `
+                <div class="header">
+                    <h1>Bài Tập Cấp Số Nhân</h1>
+                    <div class="timer">⏱️ ${mins}:${secs.toString().padStart(2,'0')}</div>
+                    <div>Câu ${state.current + 1}/${state.queue.length}</div>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar" style="width: ${progress}%"></div>
+                </div>
+                <div class="question">
+                    <h3>${q.q}</h3>
+                    ${q.hint ? `<button class="btn btn-hint" onclick="toggleHint()">💡 Gợi ý</button>
+                    <div class="hint" id="hint">${q.hint}</div>` : ''}
+                    <div id="answer-area"></div>
+                    <div id="feedback"></div>
+                    <button class="btn" onclick="submit()" id="submitBtn">Trả lời</button>
+                    <button class="btn btn-skip" onclick="skip()">Bỏ qua</button>
+                </div>
+            `;
+            app.innerHTML = html;
+
+            const answerArea = document.getElementById('answer-area');
+            if (q.type === 'mc') {
+                answerArea.innerHTML = `<div class="options">${q.options.map((opt, i) => 
+                    `<div class="option" onclick="selectOption(${i})">${opt}</div>`
+                ).join('')}</div>`;
+            } else {
+                answerArea.innerHTML = '<input type="text" id="textAnswer" placeholder="Nhập đáp án..." inputmode="numeric">';
+            }
+
+            state.questionStart = Date.now();
+            state.hintUsed = false;
+        }
+
+        window.toggleHint = function() {
+            const hint = document.getElementById('hint');
+            if (hint) {
+                hint.classList.toggle('show');
+                state.hintUsed = true;
+            }
+        }
+
+        window.selectOption = function(i) {
+            document.querySelectorAll('.option').forEach((opt, idx) => {
+                opt.classList.toggle('selected', idx === i);
+            });
+        }
+
+        window.submit = function() {
+            const q = state.queue[state.current];
+            let userAnswer = '';
+            
+            if (q.type === 'mc') {
+                const selected = document.querySelector('.option.selected');
+                if (!selected) {
+                    alert('Vui lòng chọn đáp án!');
+                    return;
+                }
+                userAnswer = selected.textContent;
+            } else {
+                const input = document.getElementById('textAnswer');
+                if (input) {
+                    userAnswer = input.value.trim();
+                }
+                if (!userAnswer) {
+                    alert('Vui lòng nhập đáp án!');
+                    return;
+                }
+            }
+
+            const correct = userAnswer.toLowerCase() === q.answer.toLowerCase();
+            const time = Date.now() - state.questionStart;
+            
+            state.times.push(time);
+            state.answers.push({id: q.id, correct, time, hint: state.hintUsed});
+            
+            if (!state.avgTimes[q.level]) state.avgTimes[q.level] = [];
+            state.avgTimes[q.level].push(time);
+
+            if (correct) {
+                state.score += state.hintUsed ? 0.5 : 1;
+                state.wrongStreak = 0;
+            } else {
+                state.wrongStreak++;
+                if (state.wrongStreak >= 3) {
+                    shuffleQueue();
+                    state.wrongStreak = 0;
+                }
+            }
+
+            state.lastDifficulty = q.level;
+            
+            const fb = document.getElementById('feedback');
+            fb.className = `feedback ${correct ? 'correct' : 'wrong'}`;
+            fb.textContent = correct ? '✅ Chính xác!' : `❌ Sai rồi! Đáp án: ${q.answer}`;
+
+            if (q.type === 'mc') {
+                document.querySelectorAll('.option').forEach(opt => {
+                    if (opt.textContent === q.answer) opt.classList.add('correct');
+                    else if (opt.classList.contains('selected')) opt.classList.add('wrong');
+                    opt.style.pointerEvents = 'none';
+                });
+            }
+
+            const btn = document.getElementById('submitBtn');
+            if (btn) btn.disabled = true;
+            
+            if (state.avgTimes[q.level].length >= 3) {
+                const avg = state.avgTimes[q.level].slice(-3).reduce((a,b)=>a+b,0)/3;
+                if ((q.level === 'easy' && avg > 45000) || 
+                    (q.level === 'medium' && avg > 80000) || 
+                    (q.level === 'hard' && avg > 120000)) {
+                    shuffleQueue();
+                }
+            }
+
+            setTimeout(() => {
+                state.current++;
+                render();
+            }, 2000);
+        }
+
+        window.skip = function() {
+            state.answers.push({id: state.queue[state.current].id, correct: false, time: 0, skipped: true});
+            state.wrongStreak++;
+            if (state.wrongStreak >= 3) {
+                shuffleQueue();
+                state.wrongStreak = 0;
+            }
+            state.current++;
+            render();
+        }
+
+        function showResult() {
+            const app = document.getElementById('app');
+            const totalScore = state.score;
+            const percentage = (totalScore / state.queue.length * 100).toFixed(1);
+            const canRetry = state.attempts < state.maxAttempts;
+            const cheated = state.warnings >= 3;
+
+            app.innerHTML = `
+                <div class="result">
+                    <h1>🎉 Hoàn thành!</h1>
+                    <div class="score">${totalScore}/${state.queue.length}</div>
+                    <div style="font-size: 1.5em; margin: 10px 0;">${percentage}%</div>
+                    <div class="stats">
+                        <div class="stat-item">📊 Tổng điểm: ${totalScore}/${state.queue.length}</div>
+                        <div class="stat-item">✅ Đúng: ${state.answers.filter(a=>a.correct).length}</div>
+                        <div class="stat-item">❌ Sai: ${state.answers.filter(a=>!a.correct && !a.skipped).length}</div>
+                        <div class="stat-item">⏭️ Bỏ qua: ${state.answers.filter(a=>a.skipped).length}</div>
+                        <div class="stat-item">⚠️ Cảnh báo thoát: ${state.warnings}</div>
+                        <div class="stat-item">📸 Chụp màn hình: ${state.screenshots}</div>
+                        ${cheated ? '<div class="stat-item warning">⛔ BÀI LÀM KẾT THÚC DO GIAN LẬN!</div>' : ''}
+                        <div class="stat-item">🔄 Lượt làm: ${state.attempts + 1}/${state.maxAttempts + 1}</div>
+                    </div>
+                    ${canRetry ? '<button class="btn" onclick="retry()">Làm lại</button>' : '<div class="warning">Đã hết lượt làm lại</div>'}
+                </div>
+            `;
+        }
+
+        window.retry = function() {
+            state.attempts++;
+            state = {
+                ...state,
+                current: 0,
+                score: 0,
+                answers: [],
+                times: [],
+                startTime: Date.now(),
+                questionStart: Date.now(),
+                wrongStreak: 0,
+                lastDifficulty: '',
+                avgTimes: {easy: [], medium: [], hard: []},
+                queue: [...questions],
+                hintUsed: false
+            };
+            render();
+        }
+
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'PrintScreen' || (e.ctrlKey && e.key === 'p') || e.key === 'Alt') {
+                e.preventDefault();
+                state.screenshots++;
+                showOverlay('⚠️ PHÁT HIỆN CHỤP MÀN HÌNH!');
+            }
+        });
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden && state.current < state.queue.length) {
+                state.warnings++;
+                if (state.warnings === 1) showOverlay('⚠️ CẢNH BÁO LẦN 1: Không được chuyển ứng dụng!');
+                else if (state.warnings === 2) showOverlay('⚠️ CẢNH BÁO LẦN 2: Lần cuối cùng!');
+                else if (state.warnings >= 3) {
+                    showOverlay('⛔ VI PHẠM 3 LẦN - KẾT THÚC BÀI LÀM!');
+                    setTimeout(function() {
+                        state.current = state.queue.length;
+                        render();
+                    }, 2000);
+                }
+            }
+        });
+
+        function showOverlay(text) {
+            const overlay = document.getElementById('overlay');
+            const overlayText = overlay.querySelector('.overlay-text');
+            if (overlayText) overlayText.textContent = text;
+            overlay.classList.add('show');
+            setTimeout(function() {
+                overlay.classList.remove('show');
+            }, 2000);
+        }
+
+        setInterval(function() {
+            if (state.current < state.queue.length) {
+                const elapsed = Date.now() - state.startTime;
+                if (elapsed >= state.totalTime) {
+                    state.current = state.queue.length;
+                    render();
+                }
+            }
+        }, 1000);
+
+        // Khởi động ngay lập tức
+        console.log('Starting render...');
+        if (checkExpiry()) {
+            render();
+        }
+    </script>
+</body>
+</html>
